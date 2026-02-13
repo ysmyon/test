@@ -1,0 +1,125 @@
+<section class="sec_roulette">
+  <label for="">
+    <input type="text" class="sec_roulette__input" placeholder="항목을 입력해주세요.">
+    <button type="button" class="sec_roulette__addbtn">추가</button>
+  </label>
+
+  <div class="sec_roulette__wrap">
+    <ul class="sec_roulette__list">
+        <li></li>
+    </ul>
+  
+    <canvas>
+  
+    </canvas>
+
+    <div class="btn_start">시작</div>
+  </div>
+</section>
+
+<script>
+    function RouletteInit() {
+        function toRadian(d) {
+          return (d * Math.PI) / 180;
+        }
+        const canvas = document.querySelector('.sec_roulette canvas');
+        const ctx = canvas.getContext('2d');
+        const canvas_size = 700;
+        const circle_radius = 300;
+        let list = [];
+        let currnetRotation = 0;
+        let isSpinning = false;
+
+        canvas.width = canvas_size;
+        canvas.height = canvas_size;
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+
+        function drawBaseCircle() {
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, circle_radius, 0, toRadian(360), false);
+          ctx.fillStyle = '#fff';
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fill();
+        }
+        drawBaseCircle();
+        
+        function addRouletteList() {
+          const item_input = document.querySelector('.sec_roulette__input');
+          const btn_listAdd = document.querySelector('.sec_roulette__addbtn');
+          
+          btn_listAdd.addEventListener('click', function() {
+            let randomColor = '#'+ Math.floor(Math.random()*16777215).toString(16);
+
+            if(item_input.value.trim() === '') {
+              alert('값을 입력해주세요.');
+            } else {
+              // list.push(item_input.value);
+              list = [...list, {name: item_input.value, color: randomColor}];
+              listDraw(item_input.value, randomColor);
+              item_input.value = '';
+              rouletteDraw();
+            }
+
+            console.log(list)
+          })
+        }
+        addRouletteList();
+
+        function listDraw(name, color) {
+          const list_ul = document.querySelector('.sec_roulette__list');
+
+          let resultHtml = `<li>
+          <span class="item_color" style="background: ${color};"></span>
+          <p>${name}</p>
+          </li>`;
+
+          list_ul.insertAdjacentHTML('beforeend', resultHtml);
+        }
+
+        function rouletteDraw() {
+          const slices = list.length;
+
+          list.forEach((item, index) => {
+            const startAngle = (index * 2 * Math.PI) / slices;
+            const endAngle = ((index + 1) * 2 * Math.PI) / slices;
+            console.log(startAngle, endAngle);
+            
+            if(slices === 1) {
+              ctx.fillStyle = item.color;
+              ctx.strokeStyle = '#000';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+              ctx.fill();
+            } else {
+              ctx.save() 
+              ctx.beginPath();
+              ctx.moveTo(centerX, centerY); 
+              ctx.arc(centerX, centerY, circle_radius, startAngle, endAngle);
+              ctx.closePath();
+
+              ctx.fillStyle = item.color
+              ctx.strokeStyle = '#000';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+              ctx.fill();
+            }
+          })
+        }
+
+        function ruletteStart() {
+          var rotation = 0;
+
+          const btn_start = document.querySelector('.btn_start');
+          
+          btn_start.addEventListener('click', function(){
+
+
+            console.log('start');
+          })
+        }
+        ruletteStart();
+    }
+</script>
